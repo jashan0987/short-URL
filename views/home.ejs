@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>URL Shortener</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: linear-gradient(
+                135deg,
+                #667eea,
+                #764ba2
+            );
+
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.2);
+
+            text-align: center;
+        }
+
+        .icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #222;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input[type="url"] {
+            flex: 1;
+            padding: 14px 16px;
+
+            border: 2px solid #ddd;
+            border-radius: 10px;
+
+            font-size: 15px;
+            outline: none;
+
+            transition: 0.3s;
+        }
+
+        input[type="url"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        button {
+            padding: 14px 20px;
+
+            border: none;
+            border-radius: 10px;
+
+            background: #667eea;
+            color: white;
+
+            font-size: 15px;
+            font-weight: bold;
+
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #5568d8;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 25px;
+
+            background: #f7f8ff;
+            border: 1px solid #e3e5ff;
+            border-radius: 15px;
+        }
+
+        .result h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .short-url-box {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .short-url {
+            flex: 1;
+
+            padding: 12px;
+
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+
+            color: #667eea;
+            text-decoration: none;
+
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .short-url:hover {
+            text-decoration: underline;
+        }
+
+        .copy-btn {
+            padding: 12px 16px;
+            background: #222;
+        }
+
+        .copy-btn:hover {
+            background: #444;
+        }
+
+        .analytics {
+            display: inline-block;
+            margin-top: 15px;
+
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .analytics:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 25px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            form {
+                flex-direction: column;
+            }
+
+            form button {
+                width: 100%;
+            }
+
+            .short-url-box {
+                flex-direction: column;
+            }
+
+            .short-url,
+            .copy-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="icon">🔗</div>
+
+        <h1>URL Shortener</h1>
+
+        <p class="subtitle">
+            Make your long URLs short, simple and easy to share.
+        </p>
+
+        <form action="/url" method="POST">
+
+            <input
+                type="url"
+                name="url"
+                placeholder="https://www.example.com"
+                required
+            >
+
+            <button type="submit">
+                Shorten URL
+            </button>
+
+        </form>
+
+
+        <% if (shortURL) { %>
+
+            <div class="result">
+
+                <h2>🎉 Your Short URL</h2>
+
+                <div class="short-url-box">
+
+                    <a
+                        id="shortURL"
+                        class="short-url"
+                        href="<%= shortURL %>"
+                        target="_blank"
+                    >
+                        <%= shortURL %>
+                    </a>
+
+                    <button
+                        class="copy-btn"
+                        type="button"
+                        onclick="copyURL()"
+                    >
+                        Copy
+                    </button>
+
+                </div>
+
+                <a
+                    class="analytics"
+                    href="<%= shortURL.replace('/url/', '/url/analytics/') %>"
+                    target="_blank"
+                >
+                    📊 View Analytics
+                </a>
+
+            </div>
+
+        <% } %>
+
+
+        <div class="footer">
+            Built with Node.js • Express • MongoDB Atlas
+        </div>
+
+    </div>
+
+
+    <script>
+        function copyURL() {
+
+            const url = document.getElementById("shortURL").href;
+
+            navigator.clipboard.writeText(url);
+
+            const button = document.querySelector(".copy-btn");
+
+            button.innerText = "Copied! ✓";
+
+            setTimeout(() => {
+                button.innerText = "Copy";
+            }, 2000);
+        }
+    </script>
+
+</body>
+</html>
